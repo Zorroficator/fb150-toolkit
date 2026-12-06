@@ -6,7 +6,7 @@ import argparse
 import hashlib
 import os
 import hid
-from fb150_hid import (FLASH_END, VID, create_private, drain_pending, is_bootloader,
+from fb150_hid import (FLASH_END, VID, control_candidates, create_private, drain_pending, is_bootloader,
                        read_flash, send)
 
 
@@ -15,8 +15,7 @@ def pick():
     for d in devs:
         print("   pid=%04X if=%s up=%04X path=%r" % (d["product_id"], d.get("interface_number"),
                                                   d.get("usage_page", 0), d["path"]))
-    ctrl = list({d["path"]: d for d in devs
-                 if d.get("usage_page") == 0xFF0A and d.get("interface_number") == 1}.values())
+    ctrl, _ = control_candidates(devs)
     if len(ctrl) != 1:
         raise SystemExit("Expected exactly one 2687:fb01 control interface, found %d - abort, "
                          "nothing sent" % len(ctrl))
