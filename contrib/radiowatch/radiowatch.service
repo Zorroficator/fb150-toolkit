@@ -1,0 +1,21 @@
+[Unit]
+Description=Radio Watch: 2.4 GHz monitor using the FB150 dongle (listen-only)
+After=network-online.target bluetooth.service
+Wants=bluetooth.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/radiowatch/radiowatch.py
+Environment=RW_DATA=/var/lib/radiowatch RW_BIND=127.0.0.1 RW_PORT=8650 RW_WLAN=wlan0
+Restart=always
+RestartSec=5
+# root is needed for /dev/hidraw, `iw scan` and `ip link`. Bind to 127.0.0.1 and put a
+# reverse proxy in front, or set RW_BIND=0.0.0.0 and limit the port in your firewall.
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/radiowatch
+PrivateTmp=yes
+NoNewPrivileges=yes
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

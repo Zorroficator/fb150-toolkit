@@ -16,3 +16,6 @@ dumps/
 *.bin
 *.log
 *.csv
+
+# Radio Watch: your own device names
+contrib/radiowatch/known.json

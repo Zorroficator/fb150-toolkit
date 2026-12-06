@@ -1,0 +1,9 @@
+{
+  "wifi": {
+    "MyHomeNetwork": "Home Wi-Fi (router)"
+  },
+  "ble": {
+    "AA:BB:CC:DD:EE:FF": "Kitchen speaker",
+    "name:Charge 6": "Fitness tracker"
+  }
+}
