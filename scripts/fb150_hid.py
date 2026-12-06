@@ -31,13 +31,32 @@ def hexs(b):
     return " ".join("%02X" % x for x in b)
 
 
+def control_candidates(devs):
+    """Control interfaces (interface 1) among hidapi entries of 2687:fb01.
+
+    Returns (matches, fallback). macOS hidapi reports usage page 0xFF0A for the control
+    interface; that strict match always wins. hidapi's Linux libusb backend reports usage
+    page 0 for every interface (seen on a Raspberry Pi 5, Debian 13, paths like b'3-2:1.1').
+    Only when NO entry reports a usage page does interface 1 alone decide (fallback=True)."""
+    uniq = list({d["path"]: d for d in devs
+                 if d.get("vendor_id") == VID and d.get("product_id") == PID}.values())
+    strict = [d for d in uniq if d.get("usage_page") == 0xFF0A and d.get("interface_number") == 1]
+    if strict:
+        return strict, False
+    if uniq and not any(d.get("usage_page") for d in uniq):
+        return [d for d in uniq if d.get("interface_number") == 1], True
+    return [], False
+
+
 def pick_control():
     """Exactly one control interface of 2687:fb01, otherwise abort."""
-    c = list({d["path"]: d for d in hid.enumerate(VID, PID)
-              if d.get("usage_page") == 0xFF0A and d.get("interface_number") == 1}.values())
+    c, fallback = control_candidates(hid.enumerate(VID, PID))
     if len(c) != 1:
         raise SystemExit("Expected exactly one 2687:fb01 control interface, found %d - abort, "
                          "nothing sent" % len(c))
+    if fallback:
+        print("Note: no usage page reported (Linux libusb backend), using interface 1 (%r)"
+              % (c[0]["path"],))
     return c[0]
 
 

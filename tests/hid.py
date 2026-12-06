@@ -10,6 +10,7 @@ NAK = [0x02, 0xFF]
 SENT = []              # every frame written, as a list of bytes (without the report ID)
 FLASH = bytearray()    # simulated flash
 STATE = {}
+USAGE_PAGES = [0xFF00, 0xFF0A]   # reported usage page of interface 0 and 1 (macOS values)
 
 
 def reset(mode="app", flash=None, bad_len=False, interrupt_rssi=(), stop_after_writes=None):
@@ -23,6 +24,7 @@ def reset(mode="app", flash=None, bad_len=False, interrupt_rssi=(), stop_after_w
     FLASH[:] = b"\xff" * 0x20000
     if flash is not None:
         FLASH[0x2000:0x2000 + len(flash)] = flash
+    USAGE_PAGES[:] = [0xFF00, 0xFF0A]
     STATE.clear()
     STATE.update(mode=mode, bad_len=bad_len, interrupt_rssi=set(interrupt_rssi),
                  test=False, rssi_reads=0, stop_after_writes=stop_after_writes, writes=0)
@@ -32,10 +34,14 @@ def sent_opcodes():
     return [f[1] for f in SENT]
 
 
+def enumerate_pages():
+    return list(zip((0, 1), USAGE_PAGES))
+
+
 def enumerate(vid=0, pid=0):
     res = [{"vendor_id": 0x2687, "product_id": 0xFB01, "interface_number": i,
             "usage_page": up, "usage": 1, "path": b"stub%d" % i, "product_string": "Stub"}
-           for i, up in ((0, 0xFF00), (1, 0xFF0A))]
+           for i, up in enumerate_pages()]
     return [d for d in res if (not vid or d["vendor_id"] == vid)
             and (not pid or d["product_id"] == pid)]
 

@@ -4,7 +4,8 @@
 > **These scripts write to the dongle's flash memory.** Wrong use can leave the
 > dongle permanently unusable. Use them only on a device you own. No warranty of
 > any kind, see [LICENSE](LICENSE). This project is not affiliated with Fitbit or
-> Google. It was tested on macOS only. The hardened versions of all five
+> Google. It was tested on macOS; on Linux only the read-only `query.py` and
+> `rx_sweep.py` were run. The hardened versions of all five
 > device-changing scripts (`destroy.py`, `erase.py`, `write_restore.py`,
 > `enable.py`, `reboot.py`) have not yet been tried on the device. The full cycle
 > was completed with earlier versions of these scripts; afterwards the dongle
@@ -66,7 +67,8 @@ or checked directly in code) or **assumed** (plausible, not proven).
   or make it unusable. No warranty of any kind (see [LICENSE](LICENSE)).
 - **Only use devices you own.**
 - Everything was tested on **one** dongle (app firmware 2.5, bootloader 0.8)
-  on macOS. Other versions may behave differently.
+  on macOS (on Linux only `query.py` and `rx_sweep.py`). Other versions may
+  behave differently.
 - `destroy.py`, `erase.py`, `write_restore.py`, `enable.py` and `reboot.py`
   **change the device**. Read [docs/flashing.md](docs/flashing.md) before using
   them. `destroy.py`, `erase.py` and `enable.py` ask you to type a word first;
@@ -98,10 +100,22 @@ or checked directly in code) or **assumed** (plausible, not proven).
 - Python 3
 - [hidapi](https://pypi.org/project/hidapi/) (`pip install hidapi`, preferably in a venv)
 - Fitbit Connect or any other program using the dongle must not be running.
-- Linux: not supported yet. On one Linux system an earlier version of these
-  scripts did not find the control interface (the usage page did not match or
-  was not reported) and stopped without sending anything. A udev rule for
-  `2687:fb01` is probably needed as well.
+- Linux: the read-only scripts work. `query.py` and `rx_sweep.py` were run on a
+  Raspberry Pi 5 (Debian 13, kernel 6.18, hidapi 0.15.0 from pip). The flashing
+  scripts have not been run on Linux. hidapi's Linux libusb backend reports
+  usage page 0 for every interface, which is why an earlier version found no
+  control interface. When no interface reports a usage page, the scripts now
+  take interface 1 and say so (`control_candidates()` in `fb150_hid.py`); with
+  a usage page reported, the strict `0xFF0A` check applies as before. To run
+  without sudo, add a udev rule, for example `/etc/udev/rules.d/99-fb150.rules`:
+
+  ```
+  SUBSYSTEM=="usb", ATTRS{idVendor}=="2687", ATTRS{idProduct}=="fb01", MODE="0660", GROUP="plugdev"
+  ```
+
+  then `sudo udevadm control --reload && sudo udevadm trigger` and add your user
+  to that group. The libusb backend takes interface 1 from the kernel HID
+  driver while a script runs; the kernel registers it again afterwards.
 
 ```
 python3 -m venv .venv
