@@ -206,6 +206,10 @@ laufenden Test beenden sie immer, auch bei Fehlern oder Strg-C. `--csv` und
 `--log` legen neue Dateien an; eine vorhandene Datei stoppt das Skript vor jedem
 Gerätezugriff.
 
+Eine dauerhaft laufende Variante mit Webseite (Live-Spektrum, 24-Stunden-
+Wasserfall, WLAN- und Bluetooth-Namen vom Rechner) liegt in
+[contrib/radiowatch](contrib/radiowatch/README_DE.md).
+
 ## Bekannte Grenzen
 
 - **dBm-Versatz unbekannt.** READ_RSSI liefert einen Rohwert des Registers
@@ -235,6 +239,7 @@ docs/channel_scanner.md     DTM-Empfangspegelmesser, Beispielergebnisse
 docs/notes/hidapi_timeout.md  Erkenntnis: hidapi read(n, 0) blockiert
 scripts/                    hidapi-Skripte (siehe Tabelle)
 tests/                      Offline-Unit-Tests mit hidapi-Stub (kein Gerät nötig)
+contrib/radiowatch/         dauerhafter 2,4-GHz-Monitor mit Webseite (Beitrag)
 ```
 
 | Skript | Verändert Gerät | Zweck |

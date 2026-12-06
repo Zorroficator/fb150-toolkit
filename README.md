@@ -197,6 +197,10 @@ and TEST_END (type 0), each checked against an allowlist. They always end a
 running test, even on errors or Ctrl-C. `--csv` and `--log` create new files; an
 existing file stops the script before any device access.
 
+For an always-on version with a web page (live spectrum, 24-hour waterfall,
+Wi-Fi and Bluetooth names from the host), see
+[contrib/radiowatch](contrib/radiowatch/README.md).
+
 ## Known limits
 
 - **dBm offset unknown.** READ_RSSI returns a raw register value (`0x80` =
@@ -226,6 +230,7 @@ docs/channel_scanner.md     DTM receive-level scanner, example results
 docs/notes/hidapi_timeout.md  lesson learned: hidapi read(n, 0) blocks
 scripts/                    hidapi scripts (see table)
 tests/                      offline unit tests with a hidapi stub (no device needed)
+contrib/radiowatch/         always-on 2.4 GHz monitor with a web page (contribution)
 ```
 
 | Script | Changes device | Purpose |
