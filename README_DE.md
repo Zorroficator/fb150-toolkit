@@ -5,7 +5,8 @@
 > Benutzung kann den Dongle dauerhaft unbrauchbar machen. Nur am eigenen Gerät
 > verwenden. Ohne Gewähr; es gilt der Haftungsausschluss der MIT-Lizenz (siehe
 > [LICENSE](LICENSE), englisch). Das Projekt steht in keiner Verbindung zu
-> Fitbit oder Google. Es wurde nur unter macOS getestet. Die gehärteten
+> Fitbit oder Google. Es wurde unter macOS getestet; unter Linux liefen nur die
+> lesenden Skripte `query.py` und `rx_sweep.py`. Die gehärteten
 > Versionen aller fünf gerätverändernden Skripte (`destroy.py`, `erase.py`,
 > `write_restore.py`, `enable.py`, `reboot.py`) sind noch nicht am Gerät
 > erprobt. Der vollständige Ablauf wurde mit früheren Versionen der Skripte
@@ -73,7 +74,8 @@ bewiesen). Die ausführliche Doku unter `docs/` ist auf Englisch.
   MIT-Lizenz (siehe [LICENSE](LICENSE), englisch).
 - **Nur eigene Geräte verwenden.**
 - Alles wurde an **einem** Dongle (App-Firmware 2.5, Bootloader 0.8) unter macOS
-  getestet. Andere Versionen können sich anders verhalten.
+  getestet (unter Linux nur `query.py` und `rx_sweep.py`). Andere Versionen
+  können sich anders verhalten.
 - `destroy.py`, `erase.py`, `write_restore.py`, `enable.py` und `reboot.py`
   **verändern das Gerät**. Vorher [docs/flashing.md](docs/flashing.md) lesen.
   `destroy.py`, `erase.py` und `enable.py` verlangen zuerst ein eingetipptes
@@ -105,10 +107,24 @@ bewiesen). Die ausführliche Doku unter `docs/` ist auf Englisch.
 - Python 3
 - [hidapi](https://pypi.org/project/hidapi/) (`pip install hidapi`, am besten in einer Venv)
 - Fitbit Connect oder andere Programme, die den Dongle nutzen, dürfen nicht laufen.
-- Linux: noch nicht unterstützt. Auf einem Linux-System fand eine frühere
-  Version dieser Skripte die Steuerschnittstelle nicht (die Usage Page stimmte
-  nicht oder wurde nicht gemeldet) und brach ab, ohne etwas zu senden.
-  Vermutlich ist zusätzlich eine udev-Regel für `2687:fb01` nötig.
+- Linux: die lesenden Skripte funktionieren. `query.py` und `rx_sweep.py` liefen
+  auf einem Raspberry Pi 5 (Debian 13, Kernel 6.18, hidapi 0.15.0 aus pip). Die
+  Flash-Skripte liefen unter Linux noch nicht. Das libusb-Backend von hidapi
+  meldet unter Linux für jede Schnittstelle Usage Page 0; deshalb fand eine
+  frühere Version keine Steuerschnittstelle. Meldet keine Schnittstelle eine
+  Usage Page, nehmen die Skripte jetzt Interface 1 und sagen das
+  (`control_candidates()` in `fb150_hid.py`); wird eine Usage Page gemeldet,
+  gilt wie bisher die strenge Prüfung auf `0xFF0A`. Ohne sudo braucht es eine
+  udev-Regel, zum Beispiel `/etc/udev/rules.d/99-fb150.rules`:
+
+  ```
+  SUBSYSTEM=="usb", ATTRS{idVendor}=="2687", ATTRS{idProduct}=="fb01", MODE="0660", GROUP="plugdev"
+  ```
+
+  danach `sudo udevadm control --reload && sudo udevadm trigger` und den eigenen
+  Benutzer in diese Gruppe aufnehmen. Das libusb-Backend nimmt Interface 1
+  während eines Laufs dem HID-Treiber des Kernels weg; danach meldet der Kernel
+  es wieder an.
 
 ```
 python3 -m venv .venv

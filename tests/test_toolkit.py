@@ -563,5 +563,66 @@ class DumpFileMode(unittest.TestCase):
             self.assertNotIn(0xF9, opcodes())
 
 
+class ControlInterface(unittest.TestCase):
+    """Choosing interface 1. macOS reports usage page 0xFF0A; Linux libusb reports 0 everywhere."""
+
+    def test_macos_pages_strict_match(self):
+        hid.reset("app")
+        c, fallback = fb150_hid.control_candidates(hid.enumerate())
+        self.assertEqual([d["path"] for d in c], [b"stub1"])
+        self.assertFalse(fallback)
+
+    def test_linux_libusb_falls_back_to_interface_1(self):
+        hid.reset("app")
+        hid.USAGE_PAGES[:] = [0, 0]
+        c, fallback = fb150_hid.control_candidates(hid.enumerate())
+        self.assertEqual([d["path"] for d in c], [b"stub1"])
+        self.assertTrue(fallback)
+
+    def test_missing_usage_page_key_falls_back(self):
+        devs = [{"vendor_id": 0x2687, "product_id": 0xFB01, "interface_number": i, "path": b"p%d" % i}
+                for i in (0, 1)]
+        c, fallback = fb150_hid.control_candidates(devs)
+        self.assertEqual([d["path"] for d in c], [b"p1"])
+        self.assertTrue(fallback)
+
+    def test_no_fallback_when_any_page_is_reported(self):
+        hid.reset("app")
+        hid.USAGE_PAGES[:] = [0xFF00, 0]
+        code, out = run_main(query, [])
+        self.assertNotEqual(code, 0)
+        self.assertIn("found 0", out)
+        self.assertEqual(hid.SENT, [])
+
+    def test_two_dongles_without_pages_abort(self):
+        devs = [{"vendor_id": 0x2687, "product_id": 0xFB01, "interface_number": 1, "usage_page": 0,
+                 "path": b"3-%d:1.1" % n} for n in (1, 2)]
+        c, fallback = fb150_hid.control_candidates(devs)
+        self.assertEqual(len(c), 2)
+
+    def test_query_on_linux(self):
+        hid.reset("app")
+        hid.USAGE_PAGES[:] = [0, 0]
+        code, out = run_main(query, [])
+        self.assertEqual(code, 0, out)
+        self.assertEqual(opcodes(), [0x01])
+        self.assertIn("using interface 1", out)
+
+    def test_rx_sweep_on_linux_ends_every_test(self):
+        hid.reset("app")
+        hid.USAGE_PAGES[:] = [0, 0]
+        code, out = run_main(rx_sweep, ["--channels", "19", "--samples", "3", "--short"])
+        self.assertEqual(code, 0, out)
+        self.assertEqual(opcodes().count(0x0B), opcodes().count(0x0C))
+        self.assertFalse(hid.STATE["test"])
+
+    def test_rx_rssi_test_on_linux_ends_test(self):
+        hid.reset("app")
+        hid.USAGE_PAGES[:] = [0, 0]
+        code, out = run_main(rx_rssi_test, ["19"])
+        self.assertEqual(code, 0, out)
+        self.assertEqual(opcodes().count(0x0B), opcodes().count(0x0C))
+
+
 if __name__ == "__main__":
     unittest.main()

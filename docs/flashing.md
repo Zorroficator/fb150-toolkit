@@ -58,10 +58,8 @@ Protocol details: [protocol.md](protocol.md).
 
 - Python 3 with [hidapi](https://pypi.org/project/hidapi/), preferably in a venv:
   `python3 -m venv .venv && .venv/bin/pip install hidapi`
-- Tested on macOS. Linux: not supported yet. On one Linux system an earlier
-  version of these scripts did not find the control interface (the usage page
-  did not match or was not reported) and stopped without sending anything. A
-  udev rule for `2687:fb01` is probably needed as well.
+- Tested on macOS. On Linux only the read-only `query.py` and `rx_sweep.py`
+  were run (README, Requirements); the flashing cycle has not been tried there.
 
 ## Steps as carried out
 

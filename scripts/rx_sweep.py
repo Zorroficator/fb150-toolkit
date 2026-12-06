@@ -26,6 +26,7 @@ import math
 import statistics
 import time
 import hid
+from fb150_hid import control_candidates
 
 VID, PID = 0x2687, 0xFB01
 ALLOWED_OPCODES = frozenset((0x01, 0x10, 0x0B, 0x0C))
@@ -74,8 +75,7 @@ def hexs(b):
 
 
 def pick():
-    c = list({d["path"]: d for d in hid.enumerate(VID, PID)
-              if d.get("usage_page") == 0xFF0A and d.get("interface_number") == 1}.values())
+    c, _ = control_candidates(hid.enumerate(VID, PID))
     if len(c) != 1:
         raise SystemExit("Control interface not unique (%d matches) - abort" % len(c))
     return c[0]
